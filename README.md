@@ -1,50 +1,147 @@
-# Welcome to your Expo app 👋
+# Focus Hour - Time Tracking App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A beautiful, intuitive time tracking app with nature-themed rewards built with React Native and Expo.
 
-## Get started
+## Features
 
-1. Install dependencies
+### Focus Timer
+- Circular timer with animated progress
+- Preset durations: 15, 25, 30, 45, 60, 90 minutes
+- Pause/Resume functionality
+- Background timer support
+- Haptic feedback
 
-   ```bash
-   npm install
-   ```
+### Forest Collection
+- Earn trees by completing focus sessions
+- 10+ unique tree types with different rarities
+- Tree details with session information
+- Beautiful grid layout
 
-2. Start the app
+### Statistics & Analytics
+- Total focus time tracking
+- Current and longest streaks
+- Session completion rate
+- Weekly focus breakdown
+- Productivity insights
 
-   ```bash
-   npx expo start
-   ```
+## Tech Stack
 
-In the output, you'll find options to open the app in a
+- **Framework**: React Native with Expo
+- **Language**: TypeScript
+- **Database**: Expo SQLite
+- **Navigation**: Expo Router
+- **Animation**: React Native Reanimated
+- **Storage**: AsyncStorage
+- **Charts**: Victory Native (simplified)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Project Structure
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+frorest-mvp-finl/
+├── app/                    # Expo Router pages
+│   ├── (tabs)/            # Tab navigation
+│   │   ├── index.tsx     # Focus screen
+│   │   ├── forest.tsx    # Forest collection
+│   │   └── stats.tsx     # Statistics
+│   └── _layout.tsx       # Root layout
+├── src/
+│   ├── components/        # Reusable components
+│   │   ├── timer/        # Timer components
+│   │   ├── trees/        # Tree components
+│   │   ├── charts/       # Chart components
+│   │   └── common/       # Common UI components
+│   ├── services/         # Business logic
+│   │   └── database/     # SQLite services
+│   ├── hooks/            # Custom React hooks
+│   ├── types/            # TypeScript types
+│   ├── utils/            # Helper functions
+│   ├── theme/            # Design system
+│   └── constants/        # App constants
+└── assets/               # Images and animations
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Getting Started
 
-## Learn more
+### Prerequisites
 
-To learn more about developing your project with Expo, look at the following resources:
+- Node.js 16+
+- npm or yarn
+- Expo CLI
+- Android Studio (for Android) or Xcode (for iOS)
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### Installation
 
-## Join the community
+1. Install dependencies:
+```bash
+npm install
+```
 
-Join our community of developers creating universal apps.
+2. Start the development server:
+```bash
+npx expo start
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+3. Run on Android:
+```bash
+npm run android
+```
+
+4. Run on iOS:
+```bash
+npm run ios
+```
+
+## Database Schema
+
+The app uses SQLite for local data storage with the following tables:
+
+- **sessions**: Focus session records
+- **user_trees**: Earned trees collection
+- **daily_stats**: Daily statistics aggregation
+- **user_settings**: User preferences
+
+## Features Implementation
+
+### Sprint 1 (Completed)
+- ✅ Project structure setup
+- ✅ Design system (colors, typography, spacing)
+- ✅ Timer functionality with animations
+- ✅ Database integration
+- ✅ Session tracking
+
+### Sprint 2 (Completed)
+- ✅ Tree reward system
+- ✅ Forest collection view
+- ✅ Statistics dashboard
+- ✅ Weekly analytics
+
+### Future Enhancements
+- Background notifications
+- Stopwatch mode
+- Category tagging
+- Cloud sync
+- Social features
+- Widgets
+
+## Design Philosophy
+
+- **Visual Language**: Modern, clean UI with purple theme (#7B68EE)
+- **Micro-animations**: Smooth transitions and haptic feedback
+- **UX Priority**: Minimal taps to start sessions
+- **Inspiration**: Pomótimer, Forest app
+
+## Color Palette
+
+- Primary: #7B68EE (Purple)
+- Secondary: #FFD166 (Yellow)
+- Success: #48BB78 (Green)
+- Background: #F5F7FA (Light Gray)
+
+## Contributing
+
+This is a personal project built following the PROJECT_PLAN.md specifications.
+
+## License
+
+Private project - All rights reserved
+

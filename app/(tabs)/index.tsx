@@ -1,98 +1,185 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, Text, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import * as Haptics from 'expo-haptics';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { CircularTimer } from '@/src/components/timer/CircularTimer';
+import { TimerControls } from '@/src/components/timer/TimerControls';
+import { DurationPicker } from '@/src/components/timer/DurationPicker';
+import { useTimer } from '@/src/hooks/useTimer';
+import { useDatabase } from '@/src/hooks/useDatabase';
+import { createSession, completeSession } from '@/src/services/database/sessionService';
+import { earnTree } from '@/src/services/database/treeService';
+import { getTreeByDuration } from '@/src/constants/trees';
+import { DEFAULT_DURATION } from '@/src/constants/durations';
+import { colors, spacing, typography } from '@/src/theme';
+import { Session } from '@/src/types';
 
-export default function HomeScreen() {
+export default function FocusScreen() {
+  const { isReady } = useDatabase();
+  const [selectedDuration, setSelectedDuration] = useState(DEFAULT_DURATION);
+  const [currentSession, setCurrentSession] = useState<Session | null>(null);
+  
+  const {
+    timeRemaining,
+    isRunning,
+    isPaused,
+    status,
+    progress,
+    start,
+    pause,
+    resume,
+    stop,
+    reset,
+    setDuration,
+  } = useTimer(selectedDuration);
+
+  useEffect(() => {
+    if (status === 'completed' && currentSession) {
+      handleSessionComplete();
+    }
+  }, [status]);
+
+  const handleStart = async () => {
+    if (!isReady) {
+      Alert.alert('Error', 'Database not ready');
+      return;
+    }
+
+    try {
+      const session = await createSession({
+        duration: selectedDuration,
+        sessionType: 'timer',
+      });
+      setCurrentSession(session);
+      start();
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch (error) {
+      console.error('Error creating session:', error);
+      Alert.alert('Error', 'Failed to start session');
+    }
+  };
+
+  const handleSessionComplete = async () => {
+    if (!currentSession) return;
+
+    try {
+      const tree = getTreeByDuration(selectedDuration);
+      const treeId = tree?.id || null;
+
+      await completeSession(currentSession.id, treeId);
+
+      if (tree) {
+        await earnTree(tree.id, currentSession.id);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        Alert.alert(
+          'Session Complete!',
+          `Great job! You earned a ${tree.name}!`,
+          [{ text: 'OK', onPress: () => reset() }]
+        );
+      } else {
+        Alert.alert(
+          'Session Complete!',
+          'Great focus session!',
+          [{ text: 'OK', onPress: () => reset() }]
+        );
+      }
+    } catch (error) {
+      console.error('Error completing session:', error);
+      reset();
+    }
+  };
+
+  const handleStop = () => {
+    Alert.alert(
+      'Stop Session',
+      'Are you sure you want to stop this session?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Stop',
+          style: 'destructive',
+          onPress: () => {
+            stop();
+            setCurrentSession(null);
+          },
+        },
+      ]
+    );
+  };
+
+  const handleDurationSelect = (duration: number) => {
+    setSelectedDuration(duration);
+    setDuration(duration);
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <View style={styles.header}>
+        <Text style={styles.title}>Focus Hour</Text>
+        <Text style={styles.subtitle}>Stay focused, grow your forest</Text>
+      </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <View style={styles.content}>
+        <DurationPicker
+          selectedDuration={selectedDuration}
+          onSelectDuration={handleDurationSelect}
+          disabled={status !== 'idle'}
+        />
+
+        <View style={styles.timerContainer}>
+          <CircularTimer
+            timeRemaining={timeRemaining}
+            progress={progress}
+          />
+        </View>
+
+        <View style={styles.controlsContainer}>
+          <TimerControls
+            status={status}
+            onStart={handleStart}
+            onPause={pause}
+            onResume={resume}
+            onStop={handleStop}
+            onReset={reset}
+          />
+        </View>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  container: {
+    flex: 1,
+    backgroundColor: colors.background.primary,
+  },
+  header: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.md,
     alignItems: 'center',
-    gap: 8,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  title: {
+    ...typography.h1,
+    color: colors.text.primary,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  subtitle: {
+    ...typography.caption,
+    color: colors.text.secondary,
+    marginTop: spacing.xs,
+  },
+  content: {
+    flex: 1,
+    justifyContent: 'space-between',
+    paddingBottom: spacing.xl,
+  },
+  timerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  controlsContainer: {
+    paddingTop: spacing.lg,
   },
 });
